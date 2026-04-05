@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#f2f2f7">
+<title>供货管理</title>
+<link rel="manifest" href="data:application/json;base64,ewogICJuYW1lIjogIuS+m+i0p+euoeeQhiIsCiAgInNob3J0X25hbWUiOiAi5L6b6LSn566h55CGIiwKICAic3RhcnRfdXJsIjogIi4iLAogICJkaXNwbGF5IjogInN0YW5kYWxvbmUiLAogICJiYWNrZ3JvdW5kX2NvbG9yIjogIiNmMmYyZjciLAogICJ0aGVtZV9jb2xvciI6ICIjZjJmMmY3IiwKICAiaWNvbnMiOiBbXQp9">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','Helvetica Neue','PingFang SC',sans-serif;
+  background:#f2f2f7;color:#1c1c1e;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;
+  -webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%;
+}
+:root{
+  --blue:#007aff;--red:#ff3b30;--gray:#86868b;--sep:rgba(60,60,67,.12);
+  --card:#fff;--bg:#f2f2f7;--glass:rgba(249,249,249,.92);
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+.app{max-width:480px;margin:0 auto;height:100vh;display:flex;flex-direction:column;position:relative}
+
+/* Nav */
+.nav{background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid var(--sep);padding:14px 20px 12px;position:sticky;top:0;z-index:50}
+.nav h2{font-size:17px;font-weight:600;text-align:center;color:#1c1c1e}
+
+/* Tab bar */
+.tabbar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;background:var(--glass);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-top:.5px solid var(--sep);display:flex;padding:6px 0 max(var(--safe-b),10px);z-index:50}
+.tab{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:2px 0;color:#86868b;font-size:10px;font-weight:500}
+.tab.on{color:var(--blue)}
+.tab svg{width:22px;height:22px}
+
+/* Content */
+.content{flex:1;overflow-y:auto;overflow-x:hidden;padding:16px 16px 100px;-webkit-overflow-scrolling:touch}
+.ptitle{font-size:34px;font-weight:700;letter-spacing:.37px;color:#1c1c1e;line-height:1.15}
+.psub{font-size:15px;color:var(--gray);margin-top:2px}
+.ptop{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+
+/* Buttons */
+.btn-add{width:34px;height:34px;border-radius:50%;border:none;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.btn-add:active{opacity:.8;transform:scale(.92)}
+.btn-add-o{height:34px;border-radius:17px;border:none;background:#e5e5ea;color:#1c1c1e;display:flex;align-items:center;gap:4px;padding:0 16px;font-size:15px;font-weight:500;cursor:pointer}
+.btn-p{width:100%;padding:16px 0;background:var(--blue);color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:600;cursor:pointer;margin-top:12px}
+.btn-p:active{opacity:.8}
+.btn-s{padding:16px 0;background:#e5e5ea;color:#1c1c1e;border:none;border-radius:12px;font-size:17px;font-weight:600;cursor:pointer;flex:1}
+.btn-d{padding:16px 0;background:var(--red);color:#fff;border:none;border-radius:12px;font-size:17px;font-weight:600;cursor:pointer;flex:1}
+.btn-i{min-width:44px;height:44px;border-radius:10px;border:none;background:#e5e5ea;color:var(--blue);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:15px;font-weight:500}
+.btn-del{width:28px;height:28px;border-radius:50%;border:none;background:var(--bg);color:var(--red);display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0}
+
+/* Input */
+.inp{width:100%;padding:12px 14px;background:#fff;border:1px solid #d1d1d6;border-radius:10px;color:#1c1c1e;font-size:17px;outline:none;font-family:inherit;-webkit-appearance:none;appearance:none}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 3.5px rgba(0,122,255,.12)}
+select.inp{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2386868b' d='M6 8L1 3h10z'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;font-weight:500;color:var(--gray);margin-bottom:6px;text-transform:uppercase;letter-spacing:.4px}
+.row{display:flex;gap:12px}
+.row .field{flex:1}
+
+/* Cards */
+.card{background:var(--card);border-radius:12px;padding:14px 14px 14px 16px;margin-bottom:1px;display:flex;align-items:center;cursor:pointer}
+.card:active{background:var(--bg)}
+.card:first-of-type{border-radius:12px 12px 0 0}.card:last-of-type{border-radius:0 0 12px 12px;margin-bottom:0}.card:only-of-type{border-radius:12px}
+.card-m{flex:1;display:flex;justify-content:space-between;align-items:center;min-width:0}
+.card-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+.card-r{display:flex;flex-direction:column;align-items:flex-end;gap:3px;flex-shrink:0;margin-left:12px}
+.card-name{font-size:17px;font-weight:400;color:#1c1c1e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{font-size:13px;color:var(--gray)}
+.card-amt{font-size:17px;font-weight:500;color:#1c1c1e}
+.card-dt{font-size:13px;color:var(--gray)}
+.card-x{margin-left:8px;background:none;border:none;color:#c7c7cc;cursor:pointer;padding:6px;flex-shrink:0}
+
+/* Seg control */
+.seg{display:flex;background:rgba(118,118,128,.12);border-radius:9px;padding:2px;margin-bottom:20px}
+.seg button{flex:1;padding:7px 0;border:none;border-radius:7px;font-size:13px;font-weight:600;cursor:pointer;background:transparent;color:#1c1c1e}
+.seg button.on{background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.04)}
+
+/* Chips */
+.chips{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.chip{padding:7px 16px;border-radius:20px;border:none;background:rgba(118,118,128,.12);color:#1c1c1e;font-size:15px;cursor:pointer}
+.chip.on{background:var(--blue);color:#fff}
+
+/* Summary */
+.summary{background:var(--card);border-radius:16px;padding:24px 20px;margin-bottom:20px;text-align:center}
+.summary-l{font-size:13px;color:var(--gray);font-weight:500;text-transform:uppercase;letter-spacing:.5px}
+.summary-v{font-size:40px;font-weight:700;color:#1c1c1e;margin:8px 0 6px;letter-spacing:-.5px}
+.summary-s{font-size:13px;color:var(--gray)}
+
+/* Group */
+.grp{background:var(--card);border-radius:12px;margin-bottom:8px;overflow:hidden}
+.grp-h{padding:14px 16px;display:flex;justify-content:space-between;align-items:center;cursor:pointer}
+.grp-h:active{background:var(--bg)}
+.grp-n{font-size:17px;font-weight:400;color:#1c1c1e}
+.grp-c{font-size:13px;color:var(--gray);margin-left:8px}
+.grp-t{font-size:17px;font-weight:600;color:var(--blue)}
+.grp-d{padding:0 16px 12px}
+.grp-r{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-top:.5px solid rgba(60,60,67,.08);font-size:15px}
+.grp-rl{color:#3c3c43}.grp-rd{color:var(--gray);margin-left:8px;font-size:13px}
+.grp-rr{color:#1c1c1e;font-size:14px;white-space:nowrap}
+.grp-arr{transition:transform .25s cubic-bezier(.4,0,.2,1)}
+.grp-arr.open{transform:rotate(180deg)}
+
+/* Product list */
+.pgrp{margin-bottom:28px}
+.pcat{font-size:13px;font-weight:500;color:var(--gray);text-transform:uppercase;letter-spacing:.4px;padding:0 16px;margin-bottom:6px}
+.plist{background:var(--card);border-radius:12px;overflow:hidden}
+.prow{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}
+.prow+.prow{border-top:.5px solid #e5e5ea}
+.pname{font-size:17px;color:#1c1c1e}
+.pprice{font-size:13px;color:var(--gray);margin-top:2px}
+
+/* Modal */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.25);z-index:100;display:flex;align-items:flex-end;justify-content:center;animation:fadeIn .15s ease}
+.sheet{background:var(--bg);border-radius:14px 14px 0 0;width:100%;max-width:480px;max-height:88vh;overflow:auto;padding:6px 20px 40px;animation:sheetUp .4s cubic-bezier(.32,.72,0,1)}
+.handle{width:36px;height:5px;border-radius:2.5px;background:rgba(60,60,67,.3);margin:0 auto 14px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px}
+.mhead h3{font-size:17px;font-weight:600;color:#1c1c1e}
+.mclose{background:rgba(118,118,128,.12);border:none;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#86868b}
+
+/* Empty */
+.empty{text-align:center;padding:48px 0}
+.empty-t{font-size:17px;color:#3c3c43;font-weight:500;margin-top:16px}
+.empty-s{font-size:15px;color:var(--gray);margin-top:4px}
+
+/* Toast */
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:rgba(28,28,30,.88);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);color:#fff;padding:12px 24px;border-radius:100px;font-size:15px;font-weight:500;z-index:999;animation:fadeUp .25s ease;pointer-events:none}
+
+.hide{display:none!important}
+
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes sheetUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+@keyframes fadeUp{from{opacity:0;transform:translate(-50%,8px)}to{opacity:1;transform:translate(-50%,0)}}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <!-- Nav -->
+  <div class="nav"><h2 id="navTitle">供货记录</h2></div>
+
+  <!-- Content area -->
+  <div class="content" id="content"></div>
+
+  <!-- Tab bar -->
+  <div class="tabbar">
+    <button class="tab on" data-tab="record" onclick="switchTab('record')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      <span>记录</span>
+    </button>
+    <button class="tab" data-tab="search" onclick="switchTab('search')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>统计</span>
+    </button>
+    <button class="tab" data-tab="products" onclick="switchTab('products')">
+      <svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+      <span>产品</span>
+    </button>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast hide" id="toast"></div>
+
+<script>
+/* ════════════ DATA ════════════ */
+const DEFAULT_PRODUCTS = [
+  {id:"p1",category:"小提琴",name:"小提琴·鸡翅木",price:850},
+  {id:"p2",category:"小提琴",name:"小提琴·红木弓",price:620},
+  {id:"p3",category:"大提琴",name:"大提琴·鸡翅木",price:1280},
+  {id:"p4",category:"大提琴",name:"大提琴·乌木",price:1560},
+  {id:"p5",category:"弓具",name:"小提琴八角弓",price:480},
+  {id:"p6",category:"弓具",name:"大提八角弓",price:720},
+  {id:"p7",category:"贝司",name:"法式贝司",price:2200},
+  {id:"p8",category:"贝司",name:"德式贝司",price:2200},
+  {id:"p9",category:"贝司",name:"乌木法式贝司",price:2980},
+  {id:"p10",category:"贝司",name:"德式乌木贝司",price:2980},
+];
+
+let state = {
+  tab: 'record',
+  records: [],
+  products: [],
+  companies: [],
+  // search state
+  searchMode: 'time',
+  searchRange: '3',
+  searchCustom: false,
+  searchStart: monthsAgo(3),
+  searchEnd: today(),
+  searchProduct: 'all',
+  searchCompany: '',
+  // group open state
+  openGroups: {},
+};
+
+function load() {
+  try {
+    state.records = JSON.parse(localStorage.getItem('sm_records') || '[]');
+    state.products = JSON.parse(localStorage.getItem('sm_products') || 'null') || [...DEFAULT_PRODUCTS];
+    state.companies = JSON.parse(localStorage.getItem('sm_companies') || 'null') || ["北京乐器厂","上海音乐坊","广州琴行"];
+  } catch(e) {
+    state.products = [...DEFAULT_PRODUCTS];
+    state.companies = ["北京乐器厂","上海音乐坊","广州琴行"];
+  }
+  if (!state.searchCompany && state.companies.length) state.searchCompany = state.companies[0];
+}
+function save() {
+  localStorage.setItem('sm_records', JSON.stringify(state.records));
+  localStorage.setItem('sm_products', JSON.stringify(state.products));
+  localStorage.setItem('sm_companies', JSON.stringify(state.companies));
+}
+
+/* ════════════ UTILS ════════════ */
+function genId() { return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function money(n) { return '¥' + Number(n).toLocaleString('zh-CN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
+function fmtDate(d) { return new Date(d).toLocaleDateString('zh-CN',{year:'numeric',month:'2-digit',day:'2-digit'}); }
+function today() { const d=new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+function monthsAgo(n) { const d=new Date(); d.setMonth(d.getMonth()-n); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`; }
+
+let toastTimer;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.classList.remove('hide');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.add('hide'), 2000);
+}
+
+function esc(s) { const d=document.createElement('div'); d.textContent=s; return d.innerHTML; }
+
+/* ════════════ MODAL ════════════ */
+function showModal(title, bodyHTML) {
+  const existing = document.querySelector('.overlay');
+  if (existing) existing.remove();
+  const div = document.createElement('div');
+  div.className = 'overlay';
+  div.onclick = e => { if(e.target===div) div.remove(); };
+  div.innerHTML = `<div class="sheet"><div class="handle"></div><div class="mhead"><h3>${esc(title)}</h3><button class="mclose" onclick="this.closest('.overlay').remove()"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button></div><div id="modalBody">${bodyHTML}</div></div>`;
+  document.body.appendChild(div);
+}
+function closeModal() { const o = document.querySelector('.overlay'); if(o) o.remove(); }
+
+/* ════════════ TAB SWITCH ════════════ */
+function switchTab(tab) {
+  state.tab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.tab === tab));
+  const titles = {record:'供货记录',search:'检索统计',products:'产品管理'};
+  document.getElementById('navTitle').textContent = titles[tab];
+  render();
+}
+
+/* ════════════ RENDER ════════════ */
+function render() {
+  const c = document.getElementById('content');
+  if (state.tab === 'record') renderRecords(c);
+  else if (state.tab === 'search') renderSearch(c);
+  else renderProducts(c);
+}
+
+/* ─── Records Tab ─── */
+function renderRecords(c) {
+  const sorted = [...state.records].sort((a,b) => b.date.localeCompare(a.date));
+  let html = `<div class="ptop"><h1 class="ptitle">供货记录</h1><button class="btn-add" onclick="openAddRecord()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>`;
+  html += `<p class="psub" style="margin-top:-8px;margin-bottom:16px">${sorted.length} 条记录</p>`;
+
+  if (sorted.length === 0) {
+    html += `<div class="empty"><svg width="52" height="52" fill="none" stroke="#c7c7cc" stroke-width="1" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg><p class="empty-t">暂无记录</p><p class="empty-s">点击右上角 + 添加第一条</p></div>`;
+  } else {
+    sorted.forEach(r => {
+      html += `<div class="card" onclick="openEditRecord('${r.id}')"><div class="card-m"><div class="card-l"><span class="card-name">${esc(r.productName)}</span><span class="card-meta">${esc(r.company)} · ${fmtDate(r.date)}</span></div><div class="card-r"><span class="card-amt">${money(r.quantity*r.price)}</span><span class="card-dt">${r.quantity} × ${money(r.price)}</span></div></div><button class="card-x" onclick="event.stopPropagation();confirmDelete('${r.id}')"><svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/></svg></button></div>`;
+    });
+  }
+  c.innerHTML = html;
+}
+
+function buildRecordForm(editId) {
+  const r = editId ? state.records.find(x=>x.id===editId) : null;
+  const pOpts = state.products.map(p => `<option value="${p.id}" ${r&&r.productId===p.id?'selected':''}>${esc(p.name)}（${money(p.price)}）</option>`).join('');
+  const cOpts = state.companies.map(co => `<option value="${esc(co)}" ${r&&r.company===co?'selected':''}>${esc(co)}</option>`).join('');
+  const defPrice = r ? r.price : (state.products[0]?.price || '');
+  return `
+    <div class="field"><label>产品</label><select class="inp" id="f_product" onchange="onProductSelect()">${pOpts}</select></div>
+    <div class="field"><label>供货公司</label>
+      <div id="coSelectWrap" style="display:flex;gap:8px"><select class="inp" id="f_company" style="flex:1">${cOpts}${state.companies.length===0?'<option value="">暂无公司</option>':''}</select><button class="btn-i" onclick="showNewCoInput()">+</button></div>
+      <div id="coNewWrap" style="display:none;display:none;gap:8px"><input class="inp" id="f_newco" placeholder="新公司名称" style="flex:1"><button class="btn-i" style="color:#86868b" onclick="hideNewCoInput()">取消</button></div>
+    </div>
+    <div class="row"><div class="field"><label>数量</label><input class="inp" type="number" inputmode="numeric" id="f_qty" placeholder="0" value="${r?r.quantity:''}"></div><div class="field"><label>单价（元）</label><input class="inp" type="number" inputmode="decimal" id="f_price" placeholder="0" value="${defPrice}" id="f_price"></div></div>
+    <div class="field"><label>日期</label><input class="inp" type="date" id="f_date" value="${r?r.date:today()}"></div>
+    <button class="btn-p" onclick="saveRecord('${editId||''}')">${editId?'保存修改':'确认添加'}</button>
+  `;
+}
+
+function openAddRecord() { showModal('新增供货', buildRecordForm(null)); }
+function openEditRecord(id) { showModal('编辑记录', buildRecordForm(id)); }
+
+function onProductSelect() {
+  const pid = document.getElementById('f_product').value;
+  const p = state.products.find(x=>x.id===pid);
+  if (p) document.getElementById('f_price').value = p.price;
+}
+
+function showNewCoInput() {
+  document.getElementById('coSelectWrap').style.display='none';
+  const w = document.getElementById('coNewWrap');
+  w.style.display='flex';
+}
+function hideNewCoInput() {
+  document.getElementById('coNewWrap').style.display='none';
+  document.getElementById('coSelectWrap').style.display='flex';
+}
+
+function saveRecord(editId) {
+  const pid = document.getElementById('f_product').value;
+  const newCoEl = document.getElementById('f_newco');
+  const coWrap = document.getElementById('coNewWrap');
+  let company;
+  if (coWrap.style.display === 'flex' && newCoEl.value.trim()) {
+    company = newCoEl.value.trim();
+    if (!state.companies.includes(company)) { state.companies.push(company); }
+  } else {
+    company = document.getElementById('f_company').value;
+  }
+  const qty = Number(document.getElementById('f_qty').value);
+  const price = Number(document.getElementById('f_price').value);
+  const date = document.getElementById('f_date').value;
+  if (!pid||!company||!qty||!price||!date) { showToast('请填写完整信息'); return; }
+  const pName = state.products.find(p=>p.id===pid)?.name || '未知';
+  const entry = { id: editId||genId(), productId:pid, productName:pName, company, quantity:qty, price, date };
+  if (editId) {
+    state.records = state.records.map(r => r.id===editId ? entry : r);
+    showToast('已更新');
+  } else {
+    state.records.unshift(entry);
+    showToast('已添加');
+  }
+  save(); closeModal(); render();
+}
+
+function confirmDelete(id) {
+  showModal('确认删除', `<p style="color:#86868b;font-size:15px;margin-bottom:24px;line-height:1.5">确定删除这条供货记录吗？此操作不可撤销。</p><div style="display:flex;gap:10px"><button class="btn-s" onclick="closeModal()">取消</button><button class="btn-d" onclick="doDelete('${id}')">删除</button></div>`);
+}
+function doDelete(id) {
+  state.records = state.records.filter(r=>r.id!==id);
+  save(); closeModal(); showToast('已删除'); render();
+}
+
+/* ─── Search Tab ─── */
+function renderSearch(c) {
+  if (!state.searchCustom) {
+    state.searchStart = monthsAgo(Number(state.searchRange));
+    state.searchEnd = today();
+  }
+  const filtered = state.records.filter(r => {
+    if (r.date < state.searchStart || r.date > state.searchEnd) return false;
+    if (state.searchMode==='time' && state.searchProduct!=='all' && r.productId!==state.searchProduct) return false;
+    if (state.searchMode==='company' && r.company!==state.searchCompany) return false;
+    return true;
+  });
+  const key = state.searchMode==='time' ? 'company' : 'productName';
+  const map = {};
+  filtered.forEach(r => {
+    const k = r[key];
+    if (!map[k]) map[k]={total:0,count:0,items:[]};
+    map[k].total += r.quantity*r.price;
+    map[k].count += r.quantity;
+    map[k].items.push(r);
+  });
+  const grouped = Object.entries(map).sort((a,b)=>b[1].total-a[1].total);
+  const grandTotal = filtered.reduce((s,r)=>s+r.quantity*r.price, 0);
+
+  let html = `<h1 class="ptitle" style="margin-bottom:20px">检索统计</h1>`;
+  // Seg
+  html += `<div class="seg"><button class="${state.searchMode==='time'?'on':''}" onclick="state.searchMode='time';render()">按时间段</button><button class="${state.searchMode==='company'?'on':''}" onclick="state.searchMode='company';render()">按公司</button></div>`;
+  // Chips
+  html += `<div class="chips">`;
+  [['1','近1月'],['3','近3月'],['6','半年'],['12','一年']].forEach(([v,l]) => {
+    html += `<button class="chip ${state.searchRange===v&&!state.searchCustom?'on':''}" onclick="state.searchRange='${v}';state.searchCustom=false;render()">${l}</button>`;
+  });
+  html += `<button class="chip ${state.searchCustom?'on':''}" onclick="state.searchCustom=true;render()">自定义</button></div>`;
+  // Custom date
+  if (state.searchCustom) {
+    html += `<div class="row" style="margin-bottom:16px"><div class="field"><label>起始</label><input class="inp" type="date" value="${state.searchStart}" onchange="state.searchStart=this.value;render()"></div><div class="field"><label>结束</label><input class="inp" type="date" value="${state.searchEnd}" onchange="state.searchEnd=this.value;render()"></div></div>`;
+  }
+  // Filter
+  if (state.searchMode==='time') {
+    const pOpts = state.products.map(p=>`<option value="${p.id}" ${state.searchProduct===p.id?'selected':''}>${esc(p.name)}</option>`).join('');
+    html += `<div class="field"><label>产品筛选</label><select class="inp" onchange="state.searchProduct=this.value;render()"><option value="all" ${state.searchProduct==='all'?'selected':''}>全部产品</option>${pOpts}</select></div>`;
+  } else {
+    const cOpts = state.companies.map(co=>`<option value="${esc(co)}" ${state.searchCompany===co?'selected':''}>${esc(co)}</option>`).join('');
+    html += `<div class="field"><label>选择公司</label><select class="inp" onchange="state.searchCompany=this.value;render()">${cOpts}</select></div>`;
+  }
+  // Summary
+  html += `<div class="summary"><span class="summary-l">总金额</span><span class="summary-v">${money(grandTotal)}</span><span class="summary-s">${filtered.length} 条记录 · ${grouped.length} ${state.searchMode==='time'?'家公司':'种产品'}</span></div>`;
+  // Groups
+  if (grouped.length === 0) {
+    html += `<div class="empty" style="padding-top:24px"><p class="empty-t">暂无匹配记录</p></div>`;
+  }
+  grouped.forEach(([name,data]) => {
+    const isOpen = state.openGroups[name];
+    html += `<div class="grp"><div class="grp-h" onclick="state.openGroups['${esc(name)}']=!state.openGroups['${esc(name)}'];render()"><div><span class="grp-n">${esc(name)}</span><span class="grp-c">${data.count} 件</span></div><div style="display:flex;align-items:center;gap:6px"><span class="grp-t">${money(data.total)}</span><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#86868b" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="grp-arr ${isOpen?'open':''}"><polyline points="6 9 12 15 18 9"/></svg></div></div>`;
+    if (isOpen) {
+      html += `<div class="grp-d">`;
+      data.items.sort((a,b)=>b.date.localeCompare(a.date)).forEach(r => {
+        html += `<div class="grp-r"><span class="grp-rl">${esc(state.searchMode==='time'?r.productName:r.company)}<span class="grp-rd">${fmtDate(r.date)}</span></span><span class="grp-rr">${r.quantity} × ${money(r.price)}</span></div>`;
+      });
+      html += `</div>`;
+    }
+    html += `</div>`;
+  });
+  c.innerHTML = html;
+}
+
+/* ─── Products Tab ─── */
+function renderProducts(c) {
+  const cats = {};
+  state.products.forEach(p => { if(!cats[p.category]) cats[p.category]=[]; cats[p.category].push(p); });
+  let html = `<div class="ptop"><h1 class="ptitle">产品管理</h1><div style="display:flex;gap:8px"><button class="btn-add-o" onclick="openCoManager()">公司</button><button class="btn-add" onclick="openAddProduct()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div></div>`;
+  html += `<p class="psub" style="margin-top:-8px;margin-bottom:20px">${state.products.length} 种产品 · ${state.companies.length} 家公司</p>`;
+
+  Object.entries(cats).forEach(([cat,items]) => {
+    html += `<div class="pgrp"><div class="pcat">${esc(cat)}</div><div class="plist">`;
+    items.forEach(p => {
+      html += `<div class="prow"><div><span class="pname">${esc(p.name)}</span><span class="pprice" style="display:block">默认单价 ${money(p.price)}</span></div><button class="btn-del" onclick="deleteProduct('${p.id}')"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>`;
+    });
+    html += `</div></div>`;
+  });
+  c.innerHTML = html;
+}
+
+function openAddProduct() {
+  const cats = [...new Set(state.products.map(p=>p.category))];
+  const datalist = cats.map(c=>`<option value="${esc(c)}">`).join('');
+  showModal('新增产品', `
+    <div class="field"><label>分类</label><input class="inp" id="fp_cat" list="catslist" placeholder="如：小提琴、弓具"><datalist id="catslist">${datalist}</datalist></div>
+    <div class="field"><label>产品名称</label><input class="inp" id="fp_name" placeholder="如：大提琴·鸡翅木"></div>
+    <div class="field"><label>默认单价（元）</label><input class="inp" type="number" inputmode="decimal" id="fp_price" placeholder="0"></div>
+    <button class="btn-p" onclick="saveProduct()">确认添加</button>
+  `);
+}
+function saveProduct() {
+  const cat = document.getElementById('fp_cat').value.trim() || '其他';
+  const name = document.getElementById('fp_name').value.trim();
+  const price = Number(document.getElementById('fp_price').value);
+  if (!name||!price) { showToast('请填写完整'); return; }
+  state.products.push({id:genId(),category:cat,name,price});
+  save(); closeModal(); showToast('已添加'); render();
+}
+function deleteProduct(id) {
+  state.products = state.products.filter(p=>p.id!==id);
+  save(); showToast('已删除'); render();
+}
+
+function openCoManager() {
+  let list = state.companies.map(co => `<div class="prow" style="border-bottom:.5px solid #e5e5ea"><span class="pname">${esc(co)}</span><button class="btn-del" onclick="deleteCo('${esc(co)}')"><svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"/></svg></button></div>`).join('');
+  if (!list) list = '<p style="color:#86868b;text-align:center;padding:24px 0;font-size:15px">暂无公司</p>';
+  showModal('公司管理', `
+    <div style="display:flex;gap:8px;margin-bottom:20px"><input class="inp" id="fc_name" placeholder="输入新公司名称" style="flex:1"><button class="btn-p" style="width:auto;padding:0 20px;margin-top:0" onclick="addCo()">添加</button></div>
+    <div class="plist" id="coList">${list}</div>
+  `);
+}
+function addCo() {
+  const name = document.getElementById('fc_name').value.trim();
+  if (!name) { showToast('请输入名称'); return; }
+  if (state.companies.includes(name)) { showToast('公司已存在'); return; }
+  state.companies.push(name); save(); showToast('已添加');
+  closeModal(); openCoManager(); render();
+}
+function deleteCo(name) {
+  state.companies = state.companies.filter(c=>c!==name);
+  save(); showToast('已删除');
+  closeModal(); openCoManager(); render();
+}
+
+/* ════════════ INIT ════════════ */
+load();
+render();
+</script>
+</body>
+</html>
